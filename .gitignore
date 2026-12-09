@@ -1,0 +1,30 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Application data
+db/*
+out/*
+
+# Local database
+db.sqlite3
+
+# Environment variables
+.env
+
+# IDE settings
+.vscode/
+.idea/
+
+# Testing cache
+.pytest_cache/
+.coverage
+
+# Archives
+*.zip
