@@ -1,3 +1,5 @@
+# Original FactWise interface implemented in planner/user.py.
+
 class UserBase:
     """
     Base interface implementation for API's to manage users.

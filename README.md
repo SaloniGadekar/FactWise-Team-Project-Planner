@@ -19,14 +19,10 @@ The implementation focuses on simplicity, clean abstractions, maintainability, a
 
 ## Technology Stack
 
-| Technology            | Purpose                             |
-| --------------------- | ----------------------------------- |
-| Python                | Core application logic              |
-| Django                | Backend framework and API routing   |
-| JSON                  | Data exchange and local persistence |
-| UUID                  | Unique identifier generation        |
-| Threading             | In-process synchronization          |
-| Django SimpleTestCase | Automated testing                   |
+- Python                
+- Django                
+- JSON                
+- UUID                  
 
 ## Project Structure
 
@@ -98,115 +94,6 @@ To view existing users, visit:
 
 This is an API-only backend application. No frontend or database migrations are required.
 
-## API Reference
-
-### User Management
-
-| Method | Endpoint               | Description             |
-| ------ | ---------------------- | ----------------------- |
-| POST   | `/api/users/create/`   | Create a user           |
-| GET    | `/api/users/`          | List all users          |
-| POST   | `/api/users/describe/` | Retrieve user details   |
-| POST   | `/api/users/update/`   | Update user information |
-| POST   | `/api/users/teams/`    | Retrieve user teams     |
-
-### Team Management
-
-| Method | Endpoint                   | Description             |
-| ------ | -------------------------- | ----------------------- |
-| POST   | `/api/teams/create/`       | Create a team           |
-| GET    | `/api/teams/`              | List all teams          |
-| POST   | `/api/teams/describe/`     | Retrieve team details   |
-| POST   | `/api/teams/update/`       | Update team information |
-| POST   | `/api/teams/add-users/`    | Add team members        |
-| POST   | `/api/teams/remove-users/` | Remove team members     |
-| POST   | `/api/teams/users/`        | List team members       |
-
-### Board and Task Management
-
-| Method | Endpoint                    | Description              |
-| ------ | --------------------------- | ------------------------ |
-| POST   | `/api/boards/create/`       | Create a project board   |
-| POST   | `/api/boards/close/`        | Close a completed board  |
-| POST   | `/api/boards/list/`         | List open boards         |
-| POST   | `/api/boards/export/`       | Export a board report    |
-| POST   | `/api/tasks/add/`           | Create and assign a task |
-| POST   | `/api/tasks/update-status/` | Update task status       |
-
-## Example API Usage
-
-**Create a user**
-
-`POST /api/users/create/`
-
-Request:
-
-```json
-{
-  "name": "demo_user",
-  "display_name": "Demo User"
-}
-```
-
-Response:
-
-```json
-{
-  "id": "generated-user-uuid"
-}
-```
-
-The API can be tested using Postman or PowerShell:
-
-```powershell
-Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/users/create/" -Method Post -ContentType "application/json" -Body '{"name":"demo_user","display_name":"Demo User"}'
-```
-
-The concrete classes also support direct Python usage through the JSON-string interface defined in the original base classes.
-
-## Application Architecture
-
-```text
-Client Request
-      |
-Django URL Routing
-      |
-HTTP Views
-      |
-Business Logic (User / Team / ProjectBoard)
-      |
-Validation and Storage Layer
-      |
-Local JSON Files
-```
-
-### Design Decisions
-
-- **Modular architecture:** Separates business logic, HTTP handling, validation, and persistence to improve maintainability and testability.
-- **Abstract class implementation:** Extends the provided base classes while preserving their JSON-based API contracts.
-- **JSON persistence:** Provides lightweight local storage without requiring an external database.
-- **Safe file operations:** Uses temporary files, atomic file replacement, and reentrant locks to reduce incomplete writes and synchronize operations within a single process.
-- **UUID-based identifiers:** Generates unique resource identifiers without relying on database sequences.
-- **Centralized validation:** Reduces code duplication and ensures consistent handling of invalid requests.
-
-## Application Workflow
-
-```text
-Create Users → Create Team → Add Members
-                    ↓
-             Create Board
-                    ↓
-              Assign Tasks
-                    ↓
-           Update Task Status
-                    ↓
-              Close Board
-                    ↓
-              Export Report
-```
-
-Tasks support three statuses: `OPEN`, `IN_PROGRESS`, and `COMPLETE`.
-
 ## Assumptions
 
 The following decisions address requirements that were not explicitly specified:
@@ -223,56 +110,3 @@ The following decisions address requirements that were not explicitly specified:
 - User descriptions default to an empty string because the creation API does not define a description field.
 - Successful operations without a specified response format return `{}`.
 
-## Error Handling
-
-The application validates required fields, data types, character limits, uniqueness constraints, resource identifiers, team membership, and task status transitions.
-
-| HTTP Status | Description                           |
-| ----------- | ------------------------------------- |
-| 200         | Successful operation                  |
-| 201         | Resource created successfully         |
-| 400         | Invalid input or constraint violation |
-| 405         | Unsupported HTTP method               |
-
-Invalid requests raise exceptions in the concrete implementations and return structured JSON errors through the HTTP layer.
-
-## Board Export
-
-Project boards can be exported as formatted TXT reports containing board details, assigned users, task descriptions, status-wise task grouping, and completion statistics.
-
-Example:
-
-```text
-PROJECT BOARD REPORT
-----------------------------------------
-Board       : Website Development
-Status      : OPEN
-Total Tasks : 5
-Completed   : 3
-Progress    : [############--------] 60.0%
-----------------------------------------
-```
-
-Generated reports are stored in the `out/` directory.
-
-## Testing
-
-Run the automated test suite:
-
-```bash
-python manage.py test planner -v 2
-```
-
-Run Django system checks:
-
-```bash
-python manage.py check
-```
-
-The test suite covers core operations, validation failures, business constraints, and selected HTTP endpoints. Temporary storage directories are used to isolate test data from actual application data.
-
-## Limitations and Future Improvements
-
-The current implementation is intended for small-scale, local project management. JSON storage requires full-file reads and writes, and synchronization is limited to a single application process.
-
-Future enhancements may include database-backed persistence, authentication, authorization, pagination, and interactive API documentation. The current development configuration is not intended for production deployment.

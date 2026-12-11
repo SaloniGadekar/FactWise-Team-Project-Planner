@@ -1,3 +1,4 @@
+# Original FactWise interface implemented in planner/team.py.
 class TeamBase:
     """
     Base interface implementation for API's to manage teams.
